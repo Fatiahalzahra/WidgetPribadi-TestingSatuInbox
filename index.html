@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tectona Test - Chat Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      .fade-in {
+        animation: fadeIn 0.3s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .button-hover {
+        transition: all 0.3s ease;
+      }
+
+      .button-hover:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .chat-button {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .chat-button::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.6s,
+          height 0.6s;
+      }
+
+      .chat-button:active::before {
+        width: 300px;
+        height: 300px;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 min-h-screen">
+    <div
+      id="loginSection"
+      class="min-h-screen flex items-center justify-center px-4"
+    >
+      <div class="max-w-md w-full space-y-8 fade-in">
+        <div class="text-center">
+          <div
+            class="mx-auto h-16 w-16 bg-indigo-600 rounded-full flex items-center justify-center mb-4"
+          >
+            <i class="fas fa-comments text-white text-2xl"></i>
+          </div>
+          <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+            Welcome to Tectona Test
+          </h2>
+          <p class="mt-2 text-sm text-gray-600">
+            Sign in to access your dashboard<br />
+            <span class="mt-2 inline-block rounded-full bg-indigo-50 px-3 py-1 font-mono text-xs text-indigo-700">
+              origin: <span id="originLogin">-</span>
+            </span>
+          </p>
+        </div>
+
+        <!-- Widget Config Selector (di login) -->
+        <div
+          class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 space-y-3"
+        >
+          <p
+            class="text-xs font-semibold text-gray-500 uppercase tracking-wide"
+          >
+            Widget Configuration
+          </p>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >License / Selector</label
+            >
+            <select
+              id="loginSelectorPicker"
+              class="w-full appearance-none bg-white border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+            >
+              <!-- Option dibangun otomatis dari WIDGET_CONFIGS (renderSelectorOptions) -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Widget Base URL</label
+            >
+            <div
+              id="loginBaseUrlDisplay"
+              class="text-sm text-indigo-700 font-mono bg-indigo-50 px-3 py-2 rounded-lg border border-indigo-100 truncate"
+            >
+              -
+            </div>
+          </div>
+        </div>
+
+        <form
+          id="loginForm"
+          class="mt-8 space-y-6 bg-white p-8 rounded-xl shadow-lg"
+        >
+          <div class="space-y-4">
+            <div>
+              <label
+                for="username"
+                class="block text-sm font-medium text-gray-700"
+                >Username</label
+              >
+              <input
+                id="username"
+                name="username"
+                type="text"
+                required
+                class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                placeholder="Enter your username"
+              />
+            </div>
+
+            <div>
+              <label
+                for="password"
+                class="block text-sm font-medium text-gray-700"
+                >Password</label
+              >
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                placeholder="Enter your password"
+              />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center">
+              <input
+                id="remember-me"
+                name="remember-me"
+                type="checkbox"
+                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+              />
+              <label for="remember-me" class="ml-2 block text-sm text-gray-900"
+                >Remember me</label
+              >
+            </div>
+
+            <div class="text-sm">
+              <a
+                id="forgotSession"
+                href="#"
+                class="font-medium text-indigo-600 hover:text-indigo-500"
+                >Forgot your SESSION</a
+              >
+            </div>
+          </div>
+
+          <div>
+            <button
+              type="submit"
+              class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 button-hover"
+            >
+              <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                <i
+                  class="fas fa-sign-in-alt text-indigo-500 group-hover:text-indigo-400"
+                ></i>
+              </span>
+              Sign in
+            </button>
+          </div>
+
+          <div id="loginError" class="hidden text-red-600 text-sm text-center">
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            Invalid username or password
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardSection" class="hidden min-h-screen">
+      <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex justify-between items-center h-16">
+            <div class="flex items-center">
+              <div
+                class="h-10 w-10 bg-indigo-600 rounded-lg flex items-center justify-center"
+              >
+                <i class="fas fa-comments text-white text-xl"></i>
+              </div>
+              <h1 class="ml-3 text-xl font-semibold text-gray-900">
+                Chat Dashboard
+              </h1>
+            </div>
+
+            <div class="flex items-center space-x-4">
+              <!-- Selector di dashboard (readonly info) -->
+              <div class="relative">
+                <select
+                  id="dashboardSelectorPicker"
+                  class="appearance-none bg-white border border-gray-300 rounded-lg px-4 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                >
+                  <!-- Option dibangun otomatis dari WIDGET_CONFIGS (renderSelectorOptions) -->
+                </select>
+                <div
+                  class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none"
+                >
+                  <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
+                </div>
+              </div>
+
+              <div class="flex items-center space-x-3">
+                <div class="text-right">
+                  <p
+                    class="text-sm font-medium text-gray-900"
+                    id="userFullname"
+                  >
+                    User Name
+                  </p>
+                  <p class="text-xs text-gray-500" id="userRole">Role</p>
+                </div>
+                <img
+                  class="h-8 w-8 rounded-full"
+                  src="https://picsum.photos/seed/user123/32/32.jpg"
+                  alt="User avatar"
+                />
+              </div>
+
+              <button
+                id="logoutBtn"
+                class="flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 button-hover"
+              >
+                <i class="fas fa-sign-out-alt mr-2"></i>
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+       <!-- Main Content -->
+       <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+         <!-- Tabs -->
+         <div class="mb-6">
+           <div class="flex border-b border-gray-200">
+             <button
+               id="dashboardTab"
+               class="px-4 py-2 text-sm font-medium text-indigo-600 border-b-2 border-indigo-600"
+               onclick="showTab('dashboard')"
+             >
+               Dashboard
+             </button>
+             <button
+               id="webhookTab"
+               class="px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-600"
+               onclick="showTab('webhook')"
+             >
+               Webhook Setup
+             </button>
+           </div>
+         </div>
+         
+         <!-- Tab Panels -->
+         <div class="tab-panel" id="dashboardPanel">
+           <!-- Environment Indicator -->
+           <div class="mb-6 flex flex-wrap items-center gap-2">
+             <div
+               id="envIndicator"
+               class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+             >
+               <i
+                 class="fas fa-circle text-blue-500 mr-1"
+                 style="font-size: 6px"
+               ></i>
+               Development Environment
+             </div>
+             <div class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600">
+               <i class="fas fa-globe text-gray-400"></i>
+               origin: <span id="originChip" class="font-mono">-</span>
+             </div>
+             <div id="originHint" class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs text-amber-700">
+               Topik mengikuti hostname ini
+             </div>
+           </div>
+
+        <!-- User Info Card -->
+        <div
+          class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8"
+        >
+          <h2 class="text-lg font-semibold text-gray-900 mb-4">
+            User Information
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <p class="text-sm text-gray-500">Customer ID</p>
+              <p class="font-medium text-gray-900" id="displayCustomerId">-</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500">Full Name</p>
+              <p class="font-medium text-gray-900" id="displayFullname">-</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500">Email</p>
+              <p class="font-medium text-gray-900" id="displayEmail">-</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500">Username</p>
+              <p class="font-medium text-gray-900" id="displayUsername">-</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500">Phone Number</p>
+              <p class="font-medium text-gray-900" id="displayPhoneNumber">-</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500">Role</p>
+              <p class="font-medium text-gray-900" id="displayRole">-</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-8">
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center mb-6">
+              <div
+                class="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center"
+              >
+                <i class="fas fa-store text-green-600"></i>
+              </div>
+              <h2 class="ml-3 text-lg font-semibold text-gray-900">
+                Command FAB
+              </h2>
+            </div>
+
+            <!-- Change from space-y-3 to flex flex-wrap gap-3 -->
+            <div class="flex flex-wrap gap-3">
+              <button
+                class="chat-button flex-1 min-w-[200px] flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick=""
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">SET</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+
+              <button
+                class="chat-button flex-1 min-w-[200px] flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick=""
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">REMOVE</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+              <button
+                class="chat-button flex-1 min-w-[200px] flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick="button_hide()"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">HIDE</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+              <button
+                class="chat-button flex-1 min-w-[200px] flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick="button_show()"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">SHOW</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+              <button
+                class="chat-button flex-1 min-w-[200px] flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick=""
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">DESTROY</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+              <button
+                class="chat-button flex-1 min-w-[200px] flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick="button_toggleOpen()"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">TOGGLE ON</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+              <button
+                class="chat-button flex-1 min-w-[200px] flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick="button_toggleClose()"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">TOGGLE OFF</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- Chat to Seller Section -->
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center mb-6">
+              <div
+                class="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center"
+              >
+                <i class="fas fa-store text-green-600"></i>
+              </div>
+              <h2 class="ml-3 text-lg font-semibold text-gray-900">
+                Chat to Seller
+              </h2>
+            </div>
+
+            <div class="space-y-3">
+              <button
+                class="chat-button w-full flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick="button_onclick()"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">Seller 1</p>
+                    <p class="text-sm text-gray-500">Electronics Store</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+
+              <button
+                class="chat-button w-full flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick="button_onclick2()"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">Seller 2</p>
+                    <p class="text-sm text-gray-500">Fashion Boutique</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+
+              <button
+                class="chat-button w-full flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick="button_onclick3()"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">Seller 3</p>
+                    <p class="text-sm text-gray-500">Home & Garden</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Chat to Buyer Section -->
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center mb-6">
+              <div
+                class="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center"
+              >
+                <i class="fas fa-shopping-cart text-blue-600"></i>
+              </div>
+              <h2 class="ml-3 text-lg font-semibold text-gray-900">
+                Chat to Buyer
+              </h2>
+            </div>
+
+            <div class="space-y-3">
+              <button
+                class="chat-button w-full flex items-center justify-between p-4 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 text-left button-hover group"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-blue-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-blue-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">Buyer 1</p>
+                    <p class="text-sm text-gray-500">Premium Customer</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-blue-600"
+                ></i>
+              </button>
+
+              <button
+                class="chat-button w-full flex items-center justify-between p-4 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 text-left button-hover group"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-blue-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-blue-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">Buyer 2</p>
+                    <p class="text-sm text-gray-500">New Customer</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-blue-600"
+                ></i>
+              </button>
+
+              <button
+                class="chat-button w-full flex items-center justify-between p-4 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 text-left button-hover group"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-blue-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-blue-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">Buyer 3</p>
+                    <p class="text-sm text-gray-500">Regular Customer</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-blue-600"
+                ></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center mb-6">
+              <div
+                class="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center"
+              >
+                <i class="fas fa-store text-green-600"></i>
+              </div>
+              <h2 class="ml-3 text-lg font-semibold text-gray-900">
+                Push Session Seller
+              </h2>
+            </div>
+
+            <div class="space-y-3">
+              <button
+                class="chat-button w-full flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick="sessionPush()"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">Seller 1</p>
+                    <p class="text-sm text-gray-500">PUSH SESSION</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+
+              <button
+                class="chat-button w-full flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick="sessionPush2()"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">Seller 2</p>
+                    <p class="text-sm text-gray-500">PUSH SESSION</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+
+              <button
+                class="chat-button w-full flex items-center justify-between p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 text-left button-hover group"
+                onclick="sessionPush3()"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="h-10 w-10 bg-green-200 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-user text-green-700"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="font-medium text-gray-900">Seller 3</p>
+                    <p class="text-sm text-gray-500">PUSH SESSION</p>
+                  </div>
+                </div>
+                <i
+                  class="fas fa-chevron-right text-gray-400 group-hover:text-green-600"
+                ></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+           <!-- Stats Cards -->
+           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+             <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+               <div class="flex items-center">
+                 <div
+                   class="h-12 w-12 bg-indigo-100 rounded-lg flex items-center justify-center"
+                 >
+                   <i class="fas fa-comments text-indigo-600 text-xl"></i>
+                 </div>
+                 <div class="ml-4">
+                   <p class="text-sm font-medium text-gray-600">Total Chats</p>
+                   <p class="text-2xl font-semibold text-gray-900">24</p>
+                 </div>
+               </div>
+             </div>
+           </div>
+         </div>
+         
+         <!-- Webhook Panel -->
+         <div class="tab-panel hidden" id="webhookPanel">
+           <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+             <h2 class="text-lg font-semibold text-gray-900 mb-4">
+               Webhook Setup
+             </h2>
+             <div class="space-y-4">
+               <div>
+                 <p class="text-sm font-medium text-gray-700">Webhook URL (Statis)</p>
+                 <div class="bg-gray-50 px-4 py-3 rounded-lg border border-gray-200 font-mono text-sm">
+                   https://widgettest-two.vercel.app/index2.html
+                 </div>
+               </div>
+               <div>
+                 <p class="text-sm font-medium text-gray-700">Payload yang Diterima</p>
+                 <div id="webhookPayload" class="bg-gray-50 px-4 py-3 rounded-lg border border-gray-200 min-h-[100px] whitespace-pre-wrap text-sm">
+                   Belum ada payload yang diterima
+                 </div>
+               </div>
+               <div>
+                 <p class="text-sm font-medium text-gray-700">Event Terakhir</p>
+                 <div id="webhookEvent" class="bg-gray-50 px-4 py-3 rounded-lg border border-gray-200 font-medium text-sm">
+                   Belum ada event
+                 </div>
+               </div>
+             </div>
+           </div>
+         </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center">
+              <div
+                class="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center"
+              >
+                <i class="fas fa-check-circle text-green-600 text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-600">Active Chats</p>
+                <p class="text-2xl font-semibold text-gray-900">8</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center">
+              <div
+                class="h-12 w-12 bg-yellow-100 rounded-lg flex items-center justify-center"
+              >
+                <i class="fas fa-clock text-yellow-600 text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-600">Pending</p>
+                <p class="text-2xl font-semibold text-gray-900">3</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div
+      id="toast"
+      class="hidden fixed top-4 left-4 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg flex items-center space-x-2 fade-in z-50"
+    >
+      <i class="fas fa-check-circle"></i>
+      <span id="toastMessage">Success!</span>
+    </div>
+
+    <script>
+      // ─── Widget selector config ───────────────────────────────────────────────
+      const WIDGET_CONFIGS = {
+        "chicken tester dev v2": {
+          baseUrl: "https://dev-v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$Gn28lBaT/bN022CT3cyC5On1vi1cYRhnRUQ6Mfy5v1X3NFtVqmBO2",
+        },
+        "testaka": {
+          baseUrl: "https://dev-v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$./Y9EK7evguRbRdOsitbyuLDlLVbSjkrlYiUV6NRMzqgXcxeA0fKq",
+        },
+        automation01: {
+          baseUrl: "https://dev-v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$gEYyJIKKgj7jlFFFlRYEUOkijEoG4CF99wVuKXJtat71.OnoWdSm.",
+        },
+        "helo prod1": {
+          baseUrl: "https://v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$huBIvyt2enklEW1Yaik0HO3ajZTYXTcX/cFc0RiwXwUbQg./XgN6W",
+        },
+        "helloworld dev": {
+          baseUrl: "https://dev-v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$GOkipKnelswOUIMN9OX.i.NVTlPh7Y2RdrUVzUbPKUSspW2IEae4W",
+        },
+        goddummyproddev: {
+          baseUrl: "https://dev-v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$hIIyYcItJ.3MApjIMCmCrOz9o3qBJ1kcowfnFnFrZa3AZA7.8ZMF6",
+        },
+        "evercoss dev": {
+          baseUrl: "https://dev-v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$LBPISKe/LHJTQwn8Ct2zqextjga.PmT11EMnUl.Qx1zoV7qErzziO",
+        },
+        satuinboxlincah: {
+          baseUrl: "https://dev-v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$uG8NHEimkSS8fq9PmEYTMuWORgCkiu11Y057NGWiB3McHoRQUNaGe",
+        },
+        goddummyprod: {
+          baseUrl: "https://v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$rNTA/pmSH0feb03ZD9UuyuEJI6S1GIZ/De0CoAUV7VoC3f8GGqcke",
+        },
+        "satuinbox01 v2prod": {
+          baseUrl: "https://v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$txlAjtPectF0RxR1XUrVU.hztBrZrtwDrN/qh78XD9lI3J3tIZ1Te",
+        },
+        tantaffgo: {
+          baseUrl: "https://v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$v8kT/OueCG9dL8fOBt4E3.BmSFKjUakKSTkJbDxQo69cpZTa0rIQC",
+        },
+        evercoss: {
+          baseUrl: "https://v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$8lC8rx/h6WOGeXbl06Hma.oo2eQA7sfe0QhLFFGx.ZlbzV41WmGVW",
+        },
+        satuinboxlincahprod: {
+          baseUrl: "https://v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$qRFDSEZd4rx5PktmsGLto.k8qvn.gZ62s/u6lmK4gYUKjzCB77DlK",
+        },
+        paxel: {
+          baseUrl: "https://v2-widget.satuinbox.com",
+          licenseKey:
+            "$2b$10$7Thnr.0KeE2EvIDHmOA3NONVFxm75xZGVInT9ziZkSdOvmI025JtO",
+        },
+        prodtestingjuli: {
+          baseUrl: "https://app.satuinbox.com",
+          licenseKey:
+            "$2a$08$HBKd/erQxMROCAACAkxozeg72JVnWxQw7m6m.5zKnZ.srF0YQR1sy",
+        },
+      };
+
+      // ─── Active widget config (runtime) ──────────────────────────────────────
+      let baseUrl = "";
+      let licenseKeyVal = "";
+
+      function applyWidgetConfig(selectorName) {
+        const cfg = WIDGET_CONFIGS[selectorName];
+        if (!cfg) return;
+        baseUrl = cfg.baseUrl;
+        licenseKeyVal = cfg.licenseKey;
+
+        window.$satuinbox = window.$satuinbox ?? [];
+        window.satuinboxWidgetConfig = window.satuinboxWidgetConfig ?? {};
+        window.satuinboxWidgetConfig.allowedOrigin = baseUrl;
+        window.satuinboxWidgetConfig.productName = "satuinbox";
+        window.satuinboxWidgetConfig.version = "1";
+        window.satuinboxWidgetConfig.licenseKey = licenseKeyVal;
+
+        // update login preview
+        const loginDisplay = document.getElementById("loginBaseUrlDisplay");
+        if (loginDisplay) loginDisplay.textContent = baseUrl;
+      }
+
+      // ─── DOM refs ─────────────────────────────────────────────────────────────
+      const loginSection = document.getElementById("loginSection");
+      const dashboardSection = document.getElementById("dashboardSection");
+      const loginForm = document.getElementById("loginForm");
+      const loginError = document.getElementById("loginError");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const envIndicator = document.getElementById("envIndicator");
+      const userFullname = document.getElementById("userFullname");
+      const userRole = document.getElementById("userRole");
+      const toast = document.getElementById("toast");
+      const toastMessage = document.getElementById("toastMessage");
+
+      const displayCustomerId = document.getElementById("displayCustomerId");
+      const displayFullname = document.getElementById("displayFullname");
+      const displayEmail = document.getElementById("displayEmail");
+      const displayUsername = document.getElementById("displayUsername");
+      const displayPhoneNumber = document.getElementById("displayPhoneNumber");
+      const displayRole = document.getElementById("displayRole");
+
+      const loginSelectorPicker = document.getElementById(
+        "loginSelectorPicker",
+      );
+      const dashboardSelectorPicker = document.getElementById(
+        "dashboardSelectorPicker",
+      );
+
+      // ─── Selector options dibangun otomatis dari WIDGET_CONFIGS ───────────────
+      // Tambah akun cukup di WIDGET_CONFIGS, dropdown ikut tanpa edit HTML.
+      function envLabelOf(cfg) {
+        if (!cfg || !cfg.baseUrl) return "?";
+        const u = cfg.baseUrl;
+        if (/localhost|127\.0\.0\.1/.test(u)) return "LOCAL";
+        if (/dev/i.test(u)) return "DEV";
+        return "PROD";
+      }
+
+      function renderSelectorOptions() {
+        const names = Object.keys(WIDGET_CONFIGS);
+        [loginSelectorPicker, dashboardSelectorPicker].forEach((sel) => {
+          const prev = sel.value;
+          sel.innerHTML = "";
+          names.forEach((name) => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = `${name} (${envLabelOf(WIDGET_CONFIGS[name])})`;
+            sel.appendChild(opt);
+          });
+          if (prev && names.includes(prev)) sel.value = prev;
+        });
+        return names;
+      }
+
+      // ─── Selector change handlers ─────────────────────────────────────────────
+      function onSelectorChange(selectorName) {
+        // sync both selects
+        loginSelectorPicker.value = selectorName;
+        dashboardSelectorPicker.value = selectorName;
+
+        // save pilihan ke localStorage
+        localStorage.setItem("widgetSelector", selectorName);
+
+        applyWidgetConfig(selectorName);
+        reloadWidget(baseUrl);
+        updateEnvIndicator(selectorName);
+        showToast(`Widget switched to: ${selectorName}`);
+        console.log(`Selector changed to: ${selectorName}`, {
+          baseUrl,
+          licenseKeyVal,
+        });
+      }
+
+      loginSelectorPicker.addEventListener("change", (e) => {
+        onSelectorChange(e.target.value);
+      });
+
+      dashboardSelectorPicker.addEventListener("change", (e) => {
+        onSelectorChange(e.target.value);
+      });
+
+      // ─── Env indicator ────────────────────────────────────────────────────────
+      function updateEnvIndicator(selectorName) {
+        const cfg = WIDGET_CONFIGS[selectorName];
+        if (!cfg) return;
+        const isDev = cfg.baseUrl.includes("dev");
+        const color = isDev ? "blue" : "green";
+        const label = isDev
+          ? `DEV — ${selectorName}`
+          : `PROD — ${selectorName}`;
+        envIndicator.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-${color}-100 text-${color}-800`;
+        envIndicator.innerHTML = `<i class="fas fa-circle text-${color}-500 mr-1" style="font-size:6px"></i>${label}`;
+      }
+
+      // ─── Users ────────────────────────────────────────────────────────────────
+      function dataUser() {
+        return [
+          {
+            customerId: "s9123buy-100001",
+            fullname: "Pomade chan",
+            email: "pomade@g.com",
+            username: "pomade",
+            password: "asdqwe12",
+            phoneNumber: "6289712100001",
+            role: "buyer",
+          },
+          {
+            customerId: "s9123buy-100002",
+            fullname: "pomade 2 chan",
+            email: "pomade2@g.com",
+            username: "pomade2",
+            password: "asdqwe12",
+            phoneNumber: "6289712100002",
+            role: "buyer",
+          },
+          {
+            customerId: "s9123buy-100002",
+            fullname: "pomade 2 chan",
+            email: "pomade22@g.com",
+            username: "pomade22",
+            password: "asdqwe12",
+            phoneNumber: "6289712100002",
+            role: "buyer",
+          },
+          {
+            customerId: "s9123buy-100002",
+            fullname: "pomade 2 chan",
+            email: "pomade223@g.com",
+            username: "pomade223",
+            password: "asdqwe12",
+            phoneNumber: "6289712100002",
+            role: "buyer",
+          },
+          {
+            customerId: "s9123buy-100002",
+            fullname: "pomade 2 error",
+            email: "pomade2@g.com",
+            username: "pomade2err",
+            password: "asdqwe12",
+            phoneNumber: "62897",
+            role: "buyer",
+          },
+          {
+            customerId: "s9123buy-100003",
+            fullname: "gatzby chan",
+            email: "gatzby@g.com",
+            username: "gatzby",
+            password: "asdqwe12",
+            phoneNumber: "6289712100003",
+            role: "buyer",
+          },
+          {
+            customerId: "s9123buy-100003",
+            fullname: "gatzby udang",
+            email: "gatzby@g.com",
+            username: "gatzbyudang",
+            password: "asdqwe12",
+            phoneNumber: "62897",
+            role: "buyer udang",
+          },
+          {
+            customerId: "s9123buy-100003",
+            fullname: "gatzby err",
+            email: "gatzbyerr@g.com",
+            username: "gatzbyerr",
+            password: "asdqwe12",
+            phoneNumber: "62897",
+            role: "buyer",
+          },
+          {
+            customerId: "s9123buy-100003234",
+            fullname: "gatzby errid",
+            email: "gatzby@g.com",
+            username: "gatzbyerrid",
+            password: "asdqwe12",
+            phoneNumber: "62897",
+            role: "buyer",
+          },
+          {
+            customerId: "s9123buy-100004",
+            fullname: "gelas kertas",
+            email: "gelaskertas@g.com",
+            username: "gelaskertas",
+            password: "asdqwe12",
+            phoneNumber: "6289712100004",
+            role: "buyer",
+          },
+          {
+            customerId: "s9123buy-100004",
+            fullname: "gelas kertas err",
+            email: "gelaskertas@g.com",
+            username: "gelaskertas2",
+            password: "asdqwe12",
+            phoneNumber: "6289712104123",
+            role: "buyer",
+          },
+          {
+            customerId: "s9123buy-100005",
+            fullname: "gelas kertas 3",
+            email: "gelaskertas3@g.com",
+            username: "gelaskertas3",
+            password: "asdqwe12",
+            phoneNumber: "6289712100005",
+            role: "buyer",
+          },
+          {
+            customerId: "s9123buy-100006",
+            fullname: "tumbler chan",
+            email: "tumbler@g.com",
+            username: "tumbler",
+            password: "asdqwe12",
+            phoneNumber: "6289712100006",
+            role: "buyer",
+          },
+          {
+            customerId: "s9123sel-200001",
+            fullname: "Jane Smith",
+            email: "jane@example.com",
+            username: "janesmith",
+            password: "asdqwe12",
+            phoneNumber: "6289712200001",
+            role: "seller",
+          },
+          {
+            customerId: "s9123adm-200002",
+            fullname: "toko kucing",
+            email: "tokokucing@e.com",
+            username: "tokokucing",
+            password: "asdqwe12",
+            phoneNumber: "6289712200002",
+            role: "seller",
+          },
+          {
+            customerId: "s9123adm-200003",
+            fullname: "toko kelontong",
+            email: "tokokelontong@e.com",
+            username: "tokokelontong",
+            password: "asdqwe12",
+            phoneNumber: "6289712200003",
+            role: "seller",
+          },
+          {
+            customerId: "s9123adm-200003",
+            fullname: "uciha sule",
+            email: "ucihasule@e.com",
+            username: "ucihasule",
+            password: "asdqwe12",
+            phoneNumber: "6289712200042",
+            role: "seller",
+          },
+          {
+            customerId: "s9123adm-200003",
+            fullname: "uciha andre",
+            email: "ucihaandre@e.com",
+            username: "ucihaandre",
+            password: "asdqwe12",
+            phoneNumber: "6289712200043",
+            role: "seller",
+          },
+        ];
+      }
+
+      // ─── Session persistence ──────────────────────────────────────────────────
+      function saveCurrentUser(userData) {
+        localStorage.setItem("currentUser", JSON.stringify(userData));
+      }
+
+      function getCurrentUser() {
+        const raw = localStorage.getItem("currentUser");
+        return raw ? JSON.parse(raw) : null;
+      }
+
+      function clearCurrentUser() {
+        localStorage.removeItem("currentUser");
+      }
+
+      // ─── UI helpers ───────────────────────────────────────────────────────────
+      function showToast(message, duration = 3000) {
+        toastMessage.textContent = message;
+        toast.classList.remove("hidden");
+        setTimeout(() => toast.classList.add("hidden"), duration);
+      }
+
+      function populateDashboard(userData) {
+        userFullname.textContent = userData.fullname;
+        userRole.textContent =
+          userData.role.charAt(0).toUpperCase() + userData.role.slice(1);
+        displayCustomerId.textContent = userData.customerId;
+        displayFullname.textContent = userData.fullname;
+        displayEmail.textContent = userData.email;
+        displayUsername.textContent = userData.username;
+        displayPhoneNumber.textContent = userData.phoneNumber;
+        displayRole.textContent =
+          userData.role.charAt(0).toUpperCase() + userData.role.slice(1);
+      }
+
+      function showDashboard(userData, greet = true) {
+        populateDashboard(userData);
+        loginSection.classList.add("hidden");
+        dashboardSection.classList.remove("hidden");
+        dashboardSection.classList.add("fade-in");
+        if (greet) showToast(`Welcome back, ${userData.fullname}!`);
+      }
+
+       function showLogin() {
+         dashboardSection.classList.add("hidden");
+         loginSection.classList.remove("hidden");
+         loginSection.classList.add("fade-in");
+       }
+
+       // Tab functions
+       function showTab(tabName) {
+         // Hide all tab panels
+         document.getElementById('dashboardPanel').classList.add('hidden');
+         document.getElementById('webhookPanel').classList.add('hidden');
+         
+         // Remove active class from all tabs
+         document.getElementById('dashboardTab').classList.remove('border-indigo-600', 'text-indigo-600');
+         document.getElementById('dashboardTab').classList.add('text-gray-500', 'hover:text-gray-600');
+         document.getElementById('webhookTab').classList.remove('border-indigo-600', 'text-indigo-600');
+         document.getElementById('webhookTab').classList.add('text-gray-500', 'hover:text-gray-600');
+         
+         // Show selected tab panel
+         if (tabName === 'dashboard') {
+           document.getElementById('dashboardPanel').classList.remove('hidden');
+           document.getElementById('dashboardTab').classList.remove('text-gray-500', 'hover:text-gray-600');
+           document.getElementById('dashboardTab').classList.add('border-indigo-600', 'text-indigo-600');
+         } else if (tabName === 'webhook') {
+           document.getElementById('webhookPanel').classList.remove('hidden');
+           document.getElementById('webhookTab').classList.remove('text-gray-500', 'hover:text-gray-600');
+           document.getElementById('webhookTab').classList.add('border-indigo-600', 'text-indigo-600');
+         }
+       }
+       
+       // Function to simulate receiving webhook data (for demonstration)
+       function simulateWebhook(event, payload) {
+         document.getElementById('webhookEvent').textContent = event || '(tidak ada event)';
+         document.getElementById('webhookPayload').textContent = JSON.stringify(payload, null, 2) || '(tidak ada payload)';
+       }
+       
+       // Auto-simulate webhook data for demo after dashboard loads
+       document.addEventListener('DOMContentLoaded', function() {
+         // Check if we're showing dashboard and simulate some webhook data
+         setTimeout(function() {
+           if (!document.getElementById('dashboardSection').classList.contains('hidden')) {
+             // Simulate receiving webhook data
+             simulateWebhook('order.created', {
+               id: 'ord_123456789',
+               amount: 150000,
+               currency: 'IDR',
+               status: 'pending',
+               customer: {
+                 name: 'John Doe',
+                 email: 'john@example.com'
+               },
+               items: [
+                 { name: 'Product A', quantity: 2, price: 50000 },
+                 { name: 'Product B', quantity: 1, price: 50000 }
+               ],
+               timestamp: new Date().toISOString()
+             });
+           }
+         }, 2000);
+       });
+
+      // ─── Widget session ───────────────────────────────────────────────────────
+      function setSatuinboxSession(userData) {
+        const dataUserDefault = {
+          email: userData.email,
+          name: userData.fullname,
+          phone: userData.phoneNumber,
+        };
+        console.log("setSatuinboxSession", dataUserDefault);
+        $satuinbox.push(["set", "session-livechat", dataUserDefault]);
+      }
+
+      function removeSatuinboxSession() {
+        $satuinbox.push(["remove", "session-livechat", {}]);
+      }
+
+      // ─── Widget reload ────────────────────────────────────────────────────────
+      function reloadWidget(newBaseUrl) {
+        baseUrl = newBaseUrl;
+        if (window.satuinboxWidgetConfig) {
+          window.satuinboxWidgetConfig.allowedOrigin = baseUrl;
+        }
+
+        const existingScript = document.querySelector(
+          'script[src*="widget.min.js"]',
+        );
+        if (existingScript) document.body.removeChild(existingScript);
+
+        const script = document.createElement("script");
+        script.src = `${baseUrl}/scripts/widget.min.js`;
+        script.async = true;
+        document.body.appendChild(script);
+
+        const noScriptElements = document.querySelectorAll("noscript");
+        noScriptElements.forEach((el) => {
+          if (el.innerHTML.includes("Chat with us")) {
+            el.innerHTML = `<a href="${baseUrl}" rel="nofollow">Chat with us</a>, powered by <a href="${baseUrl}" rel="noopener nofollow" target="_blank">Satuinbox</a>`;
+          }
+        });
+
+        console.log("Widget reloaded with baseUrl:", baseUrl);
+      }
+
+      // ─── Seller/Buyer helpers ─────────────────────────────────────────────────
+      function getSellerRoleData() {
+        return dataUser().filter((u) => u.role === "seller");
+      }
+      function getBuyerRoleData() {
+        return dataUser().filter((u) => u.role === "buyer");
+      }
+
+      const showLogsCommand = {
+        onSuccess: (data) =>
+          console.log("get marketplace contact success", data),
+        onError: (error) => console.error("failed marketplace contact", error),
+        onLoading: (status) => console.log("loading...", status.isLoading),
+      };
+      const logsSetSession = {
+        onSuccess: (data) => console.log("set session success", data),
+        onError: (error) => console.error("Error set session", error),
+        onLoading: (status) =>
+          console.log("set session loading", status.isLoading),
+      };
+
+      const databuttonSeller1 = {
+        customerId: getSellerRoleData()[0]?.customerId,
+        fullname: getSellerRoleData()[0]?.fullname,
+        role: getSellerRoleData()[0]?.role,
+      };
+      const databuttonSeller2 = {
+        customerId: getSellerRoleData()[1]?.customerId,
+        fullname: getSellerRoleData()[1]?.fullname,
+        role: getSellerRoleData()[1]?.role,
+      };
+      const databuttonSeller3 = {
+        customerId: getSellerRoleData()[2]?.customerId,
+        fullname: getSellerRoleData()[2]?.fullname,
+        role: getSellerRoleData()[2]?.role,
+      };
+
+      function button_onclick() {
+        window.$satuinbox = window.$satuinbox || [];
+        window.$satuinbox.push([
+          "toggle-widget",
+          "marketplace",
+          { isOpen: true, openChatroom: databuttonSeller1 },
+          showLogsCommand,
+        ]);
+        showToast(`Opening chat with ${databuttonSeller1.fullname} (Seller)`);
+      }
+      function button_onclick2() {
+        window.$satuinbox = window.$satuinbox || [];
+        window.$satuinbox.push([
+          "toggle-widget",
+          "marketplace",
+          { isOpen: true, openChatroom: databuttonSeller2 },
+          showLogsCommand,
+        ]);
+        showToast(`Opening chat with ${databuttonSeller2.fullname} (Seller)`);
+      }
+      function button_onclick3() {
+        window.$satuinbox = window.$satuinbox || [];
+        window.$satuinbox.push([
+          "toggle-widget",
+          "marketplace",
+          { isOpen: true, openChatroom: databuttonSeller3 },
+          showLogsCommand,
+        ]);
+        showToast(`Opening chat with ${databuttonSeller3.fullname} (Seller)`);
+      }
+      function sessionPush() {
+        $satuinbox.push([
+          "set",
+          "session-marketplace",
+          databuttonSeller1,
+          logsSetSession,
+        ]);
+        showToast(`Push session ${databuttonSeller1.fullname} (Seller)`);
+      }
+      function sessionPush2() {
+        $satuinbox.push([
+          "set",
+          "session-marketplace",
+          databuttonSeller2,
+          logsSetSession,
+        ]);
+        showToast(`Push session ${databuttonSeller2.fullname} (Seller)`);
+      }
+      function sessionPush3() {
+        $satuinbox.push([
+          "set",
+          "session-marketplace",
+          databuttonSeller3,
+          logsSetSession,
+        ]);
+        showToast(`Push session ${databuttonSeller3.fullname} (Seller)`);
+      }
+
+      function button_show() {
+        window.$satuinbox = window.$satuinbox || [];
+        window.$satuinbox.push(["hide", "widgets", { hide: false }]);
+        showToast("Widget shown");
+      }
+      function button_hide() {
+        window.$satuinbox = window.$satuinbox || [];
+        window.$satuinbox.push(["hide", "widgets", { hide: true }]);
+        showToast("Widget hidden");
+      }
+      function button_toggleOpen() {
+        window.$satuinbox = window.$satuinbox || [];
+        window.$satuinbox.push(["toggle-widget", "default", { isOpen: true }]);
+        showToast("Toggle widget open");
+      }
+      function button_toggleClose() {
+        window.$satuinbox = window.$satuinbox || [];
+        window.$satuinbox.push(["toggle-widget", "default", { isOpen: false }]);
+        showToast("Toggle widget closed");
+      }
+
+      // ─── Login form ───────────────────────────────────────────────────────────
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        const user = dataUser().find(
+          (u) => u.username === username && u.password === password,
+        );
+
+        if (user) {
+          loginError.classList.add("hidden");
+          saveCurrentUser(user);
+          setSatuinboxSession(user);
+          showDashboard(user);
+        } else {
+          loginError.classList.remove("hidden");
+        }
+      });
+
+      // ─── Forgot Session ───────────────────────────────────────────────────────
+      // Tetap di halaman login, hanya remove session widget
+      loginForm.addEventListener("removeSession", (e) => {
+        e.preventDefault();
+        removeSatuinboxSession();
+        console.log("removing old session without login");
+      });
+      document
+        .getElementById("forgotSession")
+        .addEventListener("click", (e) => {
+          e.preventDefault();
+          loginForm.dispatchEvent(
+            new Event("removeSession", { bubbles: true }),
+          );
+          showToast("Session widget cleared");
+        });
+
+      // ─── Logout ───────────────────────────────────────────────────────────────
+      logoutBtn.addEventListener("click", () => {
+        clearCurrentUser();
+        removeSatuinboxSession();
+        loginForm.reset();
+        showLogin();
+        showToast("Logged out successfully!");
+      });
+
+      // ─── Init on page load ────────────────────────────────────────────────────
+      window.addEventListener("DOMContentLoaded", () => {
+        // Tampilkan origin: inilah yang dipakai widget untuk memilih topik/akun
+        const originText = window.location.hostname + (window.location.port ? ":" + window.location.port : "");
+        const oLogin = document.getElementById("originLogin");
+        const oChip = document.getElementById("originChip");
+        if (oLogin) oLogin.textContent = originText;
+        if (oChip) oChip.textContent = originText;
+
+        // Bangun option dropdown dari WIDGET_CONFIGS lebih dulu
+        renderSelectorOptions();
+        // Restore selector pilihan sebelumnya, atau default ke pilihan pertama
+        const savedSelector =
+          localStorage.getItem("widgetSelector") ||
+          Object.keys(WIDGET_CONFIGS)[0];
+        loginSelectorPicker.value = savedSelector;
+        dashboardSelectorPicker.value = savedSelector;
+        applyWidgetConfig(savedSelector);
+        updateEnvIndicator(savedSelector);
+
+        // Restore session user jika ada
+        const currentUser = getCurrentUser();
+        if (currentUser) {
+          // Widget sudah load dengan config yang tersimpan, push session kembali
+          setSatuinboxSession(currentUser);
+          showDashboard(currentUser, false);
+        }
+      });
+
+      // ─── Bootstrap widget config sebelum script load ──────────────────────────
+      window.$satuinbox = window.$satuinbox ?? [];
+      window.satuinboxWidgetConfig = window.satuinboxWidgetConfig ?? {};
+      window.satuinboxWidgetConfig.productName = "satuinbox";
+      window.satuinboxWidgetConfig.version = "1";
+      // allowedOrigin & licenseKey diisi oleh applyWidgetConfig() di DOMContentLoaded
+    </script>
+
+    <script>
+      // Widget script dimuat setelah config di-apply via DOMContentLoaded
+      // Ini dijalankan setelah inline script di atas, sehingga baseUrl sudah terisi
+      window.addEventListener("DOMContentLoaded", () => {
+        const script = document.createElement("script");
+        script.src = `${baseUrl}/scripts/widget.min.js`;
+        document.body.appendChild(script);
+      });
+    </script>
+  </body>
+</html>
